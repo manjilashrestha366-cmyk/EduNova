@@ -1,5 +1,39 @@
 ﻿@page "/"
 
-<h1>Hello, world!</h1>
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-8">
 
-Welcome to your new app.
+    <MudStack Spacing="4">
+
+        <MudText Typo="Typo.h3">
+            Welcome to EduNova
+        </MudText>
+
+        <MudText Typo="Typo.body1">
+            Your learning management platform.
+        </MudText>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   OnClick="ShowMessage">
+            Get Started
+        </MudButton>
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <MudAlert Severity="Severity.Success">
+                @message
+            </MudAlert>
+        }
+
+    </MudStack>
+
+</MudContainer>
+
+@code {
+    private string message = string.Empty;
+
+    private void ShowMessage()
+    {
+        message = "Welcome to EduNova!";
+    }
+}
