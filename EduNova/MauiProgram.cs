@@ -25,6 +25,7 @@ public static class MauiProgram
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
         builder.Logging.AddDebug();
+        builder.Services.AddSingleton<EduNova.Services.IAuthService, EduNova.Services.AuthService>();
 #endif
 
         return builder.Build();

@@ -1,0 +1,50 @@
+﻿<MudPaper Class="pa-6 mx-auto mt-16" MaxWidth="420px">
+    <MudText Typo="Typo.h5" Class="mb-4">EduNova</MudText>
+
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
+    }
+
+    @if (_mode == AuthMode.Setup)
+    {
+        <EditForm Model="_setup" OnValidSubmit="CreateAsync">
+            <DataAnnotationsValidator />
+            <PasswordField @bind-Value="_setup.Password" For="() => _setup.Password"
+                           Label="New password / PIN" />
+            <PasswordField @bind-Value="_setup.Confirm" For="() => _setup.Confirm"
+                           Label="Confirm password / PIN" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-4">Create</MudButton>
+        </EditForm>
+    }
+    else if (_mode == AuthMode.Login)
+    {
+        <EditForm Model="_login" OnValidSubmit="LoginAsync">
+            <DataAnnotationsValidator />
+            <PasswordField @bind-Value="_login.Password" For="() => _login.Password"
+                           Label="Password / PIN" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-4">Login</MudButton>
+        </EditForm>
+        <MudButton Class="mt-2" OnClick="() => Show(AuthMode.Reset)">Forgot password?</MudButton>
+    }
+    else if (_mode == AuthMode.Reset)
+    {
+        <EditForm Model="_reset" OnValidSubmit="ResetAsync">
+            <DataAnnotationsValidator />
+            <MudTextField @bind-Value="_reset.RecoveryCode" For="() => _reset.RecoveryCode"
+                          Label="Recovery code" />
+            <PasswordField @bind-Value="_reset.Password" For="() => _reset.Password"
+                           Label="New password / PIN" />
+            <PasswordField @bind-Value="_reset.Confirm" For="() => _reset.Confirm"
+                           Label="Confirm password / PIN" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-4">Reset</MudButton>
+        </EditForm>
+        <MudButton Class="mt-2" OnClick="() => Show(AuthMode.Login)">Back</MudButton>
+    }
+    else
+    {
+        <MudText>Save this recovery code. It is shown only once:</MudText>
+        <MudText Typo="Typo.h6" Class="my-3">@_recoveryCode</MudText>
+        <MudButton Variant="Variant.Filled" OnClick="Auth.CompleteSetup">I have saved it</MudButton>
+    }
+</MudPaper>
