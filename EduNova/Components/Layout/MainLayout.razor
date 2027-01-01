@@ -15,11 +15,14 @@ else
         <MudAppBar>
             <MudText Typo="Typo.h6">EduNova</MudText>
             <MudSpacer />
+            <MudText Class="mr-4">@Auth.CurrentTeacher?.Name</MudText>
             <MudButton Color="Color.Inherit" OnClick="Auth.Logout">Lock / Logout</MudButton>
         </MudAppBar>
         <MudDrawer Open="true" Variant="DrawerVariant.Persistent">
             <MudNavMenu>
                 <MudNavLink Href="/" Match="NavLinkMatch.All">Dashboard</MudNavLink>
+                <MudNavLink Href="/students">Students</MudNavLink>
+                <MudNavLink Href="/subjects">My subjects</MudNavLink>
                 <MudNavLink Href="/change-password">Change password</MudNavLink>
             </MudNavMenu>
         </MudDrawer>

@@ -1,4 +1,4 @@
-﻿<MudPaper Class="pa-6 mx-auto mt-16" MaxWidth="420px">
+﻿<MudPaper Class="pa-6 mx-auto mt-8" MaxWidth="420px">
     <MudText Typo="Typo.h5" Class="mb-4">EduNova</MudText>
 
     @if (_error is not null)
@@ -6,40 +6,40 @@
         <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
     }
 
-    @if (_mode == AuthMode.Setup)
-    {
-        <EditForm Model="_setup" OnValidSubmit="CreateAsync">
-            <DataAnnotationsValidator />
-            <PasswordField @bind-Value="_setup.Password" For="() => _setup.Password"
-                           Label="New password / PIN" />
-            <PasswordField @bind-Value="_setup.Confirm" For="() => _setup.Confirm"
-                           Label="Confirm password / PIN" />
-            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-4">Create</MudButton>
-        </EditForm>
-    }
-    else if (_mode == AuthMode.Login)
+    @if (_mode == AuthMode.Login)
     {
         <EditForm Model="_login" OnValidSubmit="LoginAsync">
             <DataAnnotationsValidator />
-            <PasswordField @bind-Value="_login.Password" For="() => _login.Password"
-                           Label="Password / PIN" />
+            <MudTextField @bind-Value="_login.Username" For="() => _login.Username" Label="Username" />
+            <PasswordField @bind-Value="_login.Password" For="() => _login.Password" Label="Password / PIN" />
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-4">Login</MudButton>
         </EditForm>
-        <MudButton Class="mt-2" OnClick="() => Show(AuthMode.Reset)">Forgot password?</MudButton>
+        <MudButton OnClick="() => Show(AuthMode.Register)">Register account</MudButton>
+        <MudButton OnClick="() => Show(AuthMode.Reset)">Forgot password?</MudButton>
+    }
+    else if (_mode == AuthMode.Register)
+    {
+        <EditForm Model="_register" OnValidSubmit="RegisterAsync">
+            <DataAnnotationsValidator />
+            <MudTextField @bind-Value="_register.Name" For="() => _register.Name" Label="Full name" />
+            <MudTextField @bind-Value="_register.Username" For="() => _register.Username" Label="Username" />
+            <PasswordField @bind-Value="_register.Password" For="() => _register.Password" Label="Password / PIN" />
+            <PasswordField @bind-Value="_register.Confirm" For="() => _register.Confirm" Label="Confirm password / PIN" />
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-4">Register</MudButton>
+        </EditForm>
+        <MudButton OnClick="() => Show(AuthMode.Login)">Back</MudButton>
     }
     else if (_mode == AuthMode.Reset)
     {
         <EditForm Model="_reset" OnValidSubmit="ResetAsync">
             <DataAnnotationsValidator />
-            <MudTextField @bind-Value="_reset.RecoveryCode" For="() => _reset.RecoveryCode"
-                          Label="Recovery code" />
-            <PasswordField @bind-Value="_reset.Password" For="() => _reset.Password"
-                           Label="New password / PIN" />
-            <PasswordField @bind-Value="_reset.Confirm" For="() => _reset.Confirm"
-                           Label="Confirm password / PIN" />
+            <MudTextField @bind-Value="_reset.Username" For="() => _reset.Username" Label="Username" />
+            <MudTextField @bind-Value="_reset.RecoveryCode" For="() => _reset.RecoveryCode" Label="Recovery code" />
+            <PasswordField @bind-Value="_reset.Password" For="() => _reset.Password" Label="New password / PIN" />
+            <PasswordField @bind-Value="_reset.Confirm" For="() => _reset.Confirm" Label="Confirm password / PIN" />
             <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-4">Reset</MudButton>
         </EditForm>
-        <MudButton Class="mt-2" OnClick="() => Show(AuthMode.Login)">Back</MudButton>
+        <MudButton OnClick="() => Show(AuthMode.Login)">Back</MudButton>
     }
     else
     {

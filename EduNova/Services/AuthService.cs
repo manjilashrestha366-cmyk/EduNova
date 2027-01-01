@@ -1,77 +1,97 @@
 ﻿using System.Security.Cryptography;
-using System.Text.Json;
+using EduNova.Data;
+using EduNova.Models;
 
 namespace EduNova.Services;
 
-/// <summary>Keeps the teacher's hashed login in secure storage.</summary>
-public class AuthService : IAuthService
+public class AuthService(AppDatabase database) : IAuthService
 {
-    private const string StorageKey = "edunova_credentials";
+    private Teacher? _pending;
 
-    private sealed record Credentials(string Salt, string PasswordHash, string CodeHash);
-
-    public bool IsLoggedIn { get; private set; }
+    public Teacher? CurrentTeacher { get; private set; }
+    public bool IsLoggedIn => CurrentTeacher is not null;
     public event Action? StateChanged;
 
-    public async Task<bool> HasPasswordAsync() => await LoadAsync() is not null;
-
-    public async Task<string> CreatePasswordAsync(string password)
+    public async Task<string> RegisterAsync(string name, string username, string password)
     {
-        var code = Convert.ToHexString(RandomNumberGenerator.GetBytes(6));
-        var salt = PasswordHasher.CreateSalt();
-        await SaveAsync(new Credentials(salt,
-            await HashAsync(password, salt), await HashAsync(code, salt)));
+        if (await FindAsync(username) is not null)
+            throw new InvalidOperationException("This username is already taken.");
+
+        var teacher = new Teacher { Name = name.Trim(), Username = Normalize(username) };
+        var code = await SetCredentialsAsync(teacher, password);
+        var db = await database.GetConnectionAsync();
+        await db.InsertAsync(teacher);
+        _pending = teacher;
         return code;
     }
 
-    public async Task<bool> LoginAsync(string password)
+    public async Task<bool> LoginAsync(string username, string password)
     {
-        var saved = await LoadAsync();
-        if (saved is null || !await VerifyAsync(password, saved.Salt, saved.PasswordHash))
+        var teacher = await FindAsync(username);
+        if (teacher is null || !await VerifyAsync(password, teacher.PasswordSalt, teacher.PasswordHash))
             return false;
 
+        _pending = teacher;
         CompleteSetup();
         return true;
     }
 
     public async Task<bool> ChangePasswordAsync(string current, string newPassword)
     {
-        var saved = await LoadAsync();
-        if (saved is null || !await VerifyAsync(current, saved.Salt, saved.PasswordHash))
+        var teacher = CurrentTeacher;
+        if (teacher is null || !await VerifyAsync(current, teacher.PasswordSalt, teacher.PasswordHash))
             return false;
 
-        await SaveAsync(saved with { PasswordHash = await HashAsync(newPassword, saved.Salt) });
+        teacher.PasswordHash = await HashAsync(newPassword, teacher.PasswordSalt);
+        var db = await database.GetConnectionAsync();
+        await db.UpdateAsync(teacher);
         return true;
     }
 
-    public async Task<string?> ResetPasswordAsync(string code, string newPassword)
+    public async Task<string?> ResetPasswordAsync(string username, string code, string newPassword)
     {
-        var saved = await LoadAsync();
+        var teacher = await FindAsync(username);
         var entered = code.Trim().ToUpperInvariant();
-        if (saved is null || !await VerifyAsync(entered, saved.Salt, saved.CodeHash))
+        if (teacher is null || !await VerifyAsync(entered, teacher.PasswordSalt, teacher.RecoveryCodeHash))
             return null;
 
-        return await CreatePasswordAsync(newPassword);
+        var newCode = await SetCredentialsAsync(teacher, newPassword);
+        var db = await database.GetConnectionAsync();
+        await db.UpdateAsync(teacher);
+        _pending = teacher;
+        return newCode;
     }
 
-    public void CompleteSetup() => SetLoggedIn(true);
-
-    public void Logout() => SetLoggedIn(false);
-
-    private void SetLoggedIn(bool value)
+    public void CompleteSetup()
     {
-        IsLoggedIn = value;
+        CurrentTeacher = _pending;
+        _pending = null;
         StateChanged?.Invoke();
     }
 
-    private static async Task<Credentials?> LoadAsync()
+    public void Logout()
     {
-        var json = await SecureStorage.Default.GetAsync(StorageKey);
-        return json is null ? null : JsonSerializer.Deserialize<Credentials>(json);
+        CurrentTeacher = null;
+        StateChanged?.Invoke();
     }
 
-    private static Task SaveAsync(Credentials credentials) =>
-        SecureStorage.Default.SetAsync(StorageKey, JsonSerializer.Serialize(credentials));
+    private static string Normalize(string username) => username.Trim().ToLowerInvariant();
+
+    private async Task<Teacher?> FindAsync(string username)
+    {
+        var name = Normalize(username);
+        var db = await database.GetConnectionAsync();
+        return await db.Table<Teacher>().Where(t => t.Username == name).FirstOrDefaultAsync();
+    }
+
+    private static async Task<string> SetCredentialsAsync(Teacher teacher, string password)
+    {
+        var code = Convert.ToHexString(RandomNumberGenerator.GetBytes(6));
+        teacher.PasswordSalt = PasswordHasher.CreateSalt();
+        teacher.PasswordHash = await HashAsync(password, teacher.PasswordSalt);
+        teacher.RecoveryCodeHash = await HashAsync(code, teacher.PasswordSalt);
+        return code;
+    }
 
     private static Task<string> HashAsync(string value, string salt) =>
         Task.Run(() => PasswordHasher.Hash(value, salt));
