@@ -57,7 +57,7 @@ public partial class AuthScreen
         catch (Exception ex)
         {
             Logger.LogError(ex, "Authentication failed");
-            _error = "Something went wrong. Please try again.";
+            _error = ex.GetBaseException().Message;
         }
     }
 }

@@ -4,7 +4,8 @@ namespace EduNova.Models;
 
 public class Programme
 {
-    [PrimaryKey, AutoIncrement]
-    public int ProgrammeId { get; set; }
+    [PrimaryKey, AutoIncrement, Column("programme_id")]
+    public int Id { get; set; }
+
     public string Name { get; set; } = "";
 }

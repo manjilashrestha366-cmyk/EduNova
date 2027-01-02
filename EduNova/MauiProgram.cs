@@ -18,6 +18,9 @@ public static class MauiProgram
         builder.Services.AddMudServices();
         builder.Services.AddSingleton<AppDatabase>();
         builder.Services.AddSingleton<IAuthService, AuthService>();
+        builder.Services.AddSingleton<ICatalogService, CatalogService>();
+        builder.Services.AddSingleton<IEnrollmentService, EnrollmentService>();
+        builder.Services.AddSingleton<IStudentService, StudentService>();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();

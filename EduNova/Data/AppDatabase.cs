@@ -11,6 +11,7 @@ public class AppDatabase
     public AppDatabase()
     {
         var path = Path.Combine(FileSystem.AppDataDirectory, "edunova.db3");
+       
         _connection = new SQLiteAsyncConnection(path);
         _initialization = new Lazy<Task>(CreateTablesAsync);
     }

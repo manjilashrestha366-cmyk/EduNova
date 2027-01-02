@@ -1,0 +1,33 @@
+﻿@page "/students"
+
+<MudText Typo="Typo.h5">Students</MudText>
+<MudButton Variant="Variant.Filled" Class="my-3" OnClick="() => OpenFormAsync(0)">Add student</MudButton>
+<MudTextField @bind-Value="_search" Label="Search by name or ID" Immediate="true" />
+
+<MudTable Items="Filtered" Hover="true">
+    <HeaderContent>
+        <MudTh>Photo</MudTh><MudTh>ID</MudTh><MudTh>Name</MudTh>
+        <MudTh>Programme</MudTh><MudTh>Status</MudTh><MudTh>Actions</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd>
+            @if (_photos.TryGetValue(context.Id, out var url))
+            {
+                <img src="@url" alt="@context.FullName" width="40" height="40" style="object-fit:cover" />
+            }
+        </MudTd>
+        <MudTd>@context.Id</MudTd>
+        <MudTd>@context.FullName</MudTd>
+        <MudTd>@_programmes.GetValueOrDefault(context.ProgrammeId)</MudTd>
+        <MudTd>@(context.IsActive ? "Active" : "Inactive")</MudTd>
+        <MudTd>
+            <MudButton OnClick="() => OpenFormAsync(context.Id)">Edit</MudButton>
+            <MudButton OnClick="() => ToggleAsync(context)">@(context.IsActive ? "Deactivate" : "Activate")</MudButton>
+            <MudButton Color="Color.Error" OnClick="() => DeleteAsync(context)">Delete</MudButton>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>No students found.</NoRecordsContent>
+    <PagerContent>
+        <MudTablePager />
+    </PagerContent>
+</MudTable>

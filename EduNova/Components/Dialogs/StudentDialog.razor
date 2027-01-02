@@ -1,0 +1,45 @@
+﻿<MudDialog>
+    <DialogContent>
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error">@_error</MudAlert>
+        }
+
+        <EditForm Model="_student" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            @if (_photoUrl is not null)
+            {
+                <img src="@_photoUrl" alt="Profile picture" width="90" height="90" style="object-fit:cover" />
+            }
+            <MudButton OnClick="PickPhotoAsync">Choose picture</MudButton>
+
+            <MudTextField @bind-Value="_student.FullName" For="() => _student.FullName" Label="Full name" />
+            <MudTextField @bind-Value="_student.Email" For="() => _student.Email" Label="Email" />
+            <MudTextField @bind-Value="_student.Phone" For="() => _student.Phone" Label="Phone" />
+
+            <MudSelect T="int" @bind-Value="_student.ProgrammeId" For="() => _student.ProgrammeId" Label="Programme">
+                @foreach (var programme in _programmes)
+                {
+                    <MudSelectItem T="int" Value="programme.Id">@programme.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_newProgramme" Label="New programme (optional)" />
+            <MudButton OnClick="AddProgrammeAsync">Add programme</MudButton>
+
+            <MudSelect T="int" @bind-Value="_student.CurrentSemesterId" For="() => _student.CurrentSemesterId" Label="Current semester">
+                @foreach (var semester in _semesters)
+                {
+                    <MudSelectItem T="int" Value="semester.Id">@($"{semester.Name} ({semester.AcademicYear})")</MudSelectItem>
+                }
+            </MudSelect>
+            <MudTextField @bind-Value="_newSemester" Label="New semester, e.g. Semester 1" />
+            <MudTextField @bind-Value="_newYear" Label="Academic year, e.g. 2026/27" />
+            <MudButton OnClick="AddSemesterAsync">Add semester</MudButton>
+
+            <div class="d-flex justify-end mt-4">
+                <MudButton OnClick="() => Dialog.Cancel()">Cancel</MudButton>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled">Save</MudButton>
+            </div>
+        </EditForm>
+    </DialogContent>
+</MudDialog>
