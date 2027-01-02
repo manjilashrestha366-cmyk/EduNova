@@ -1,0 +1,33 @@
+﻿<MudDialog>
+    <DialogContent>
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error">@_error</MudAlert>
+        }
+
+        <EditForm Model="_subject" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <MudTextField @bind-Value="_subject.Code" For="() => _subject.Code" Label="Subject code" />
+            <MudTextField @bind-Value="_subject.Name" For="() => _subject.Name" Label="Subject name" />
+            <MudNumericField @bind-Value="_subject.CreditHours" For="() => _subject.CreditHours" Label="Credit hours" />
+
+            <MudSelect T="int" @bind-Value="_subject.ProgrammeId" For="() => _subject.ProgrammeId" Label="Programme">
+                @foreach (var programme in _programmes)
+                {
+                    <MudSelectItem T="int" Value="programme.Id">@programme.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <MudSelect T="int" @bind-Value="_subject.SemesterId" For="() => _subject.SemesterId" Label="Semester">
+                @foreach (var semester in _semesters)
+                {
+                    <MudSelectItem T="int" Value="semester.Id">@($"{semester.Name} ({semester.AcademicYear})")</MudSelectItem>
+                }
+            </MudSelect>
+
+            <div class="d-flex justify-end mt-4">
+                <MudButton OnClick="() => Dialog.Cancel()">Cancel</MudButton>
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled">Save</MudButton>
+            </div>
+        </EditForm>
+    </DialogContent>
+</MudDialog>

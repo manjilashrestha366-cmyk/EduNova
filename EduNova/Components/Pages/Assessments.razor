@@ -1,0 +1,45 @@
+﻿@page "/subjects/{SubjectId:int}"
+
+@if (_subject is null)
+{
+    <MudText>Subject not found.</MudText>
+}
+else
+{    
+    <MudButton Href="/subjects" StartIcon="@Icons.Material.Filled.ArrowBack" Class="mb-2">
+        Back to subjects
+    </MudButton>
+    <MudText Typo="Typo.h5">@_subject.Name: assessments</MudText>
+    <MudAlert Class="my-3" Severity="@(Total == 100 ? Severity.Success : Severity.Warning)">
+        Total weightage: @Total% (must be 100%)
+    </MudAlert>
+
+    <EditForm Model="_form" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <MudTextField @bind-Value="_form.Name" For="() => _form.Name" Label="Assessment name" />
+        <MudNumericField @bind-Value="_form.MaxMarks" For="() => _form.MaxMarks" Label="Maximum marks" />
+        <MudNumericField @bind-Value="_form.Weightage" For="() => _form.Weightage" Label="Weightage (%)" />
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Class="mt-3">
+            @(_form.Id == 0 ? "Add" : "Update")
+        </MudButton>
+        <MudButton Class="mt-3" OnClick="ClearForm">Clear</MudButton>
+    </EditForm>
+
+    <MudTable Items="_components" Class="mt-4">
+        <HeaderContent>
+            <MudTh>Name</MudTh><MudTh>Max marks</MudTh><MudTh>Weightage</MudTh><MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.Name</MudTd>
+            <MudTd>@context.MaxMarks</MudTd>
+            <MudTd>@context.Weightage%</MudTd>
+            <MudTd>
+                <MudButton OnClick="() => Edit(context)">Edit</MudButton>
+                <MudButton Color="Color.Error" OnClick="() => DeleteAsync(context)">Delete</MudButton>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+}

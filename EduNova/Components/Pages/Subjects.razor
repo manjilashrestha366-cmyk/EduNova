@@ -1,0 +1,25 @@
+﻿@page "/subjects"
+
+<MudText Typo="Typo.h5">My subjects</MudText>
+<MudButton Variant="Variant.Filled" Class="my-3" OnClick="() => OpenFormAsync(0)">Add subject</MudButton>
+<MudTextField @bind-Value="_search" Label="Search by code or name" Immediate="true" />
+
+<MudTable Items="Filtered" Hover="true">
+    <HeaderContent>
+        <MudTh>Code</MudTh><MudTh>Name</MudTh><MudTh>Credits</MudTh><MudTh>Actions</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd>@context.Code</MudTd>
+        <MudTd>@context.Name</MudTd>
+        <MudTd>@context.CreditHours</MudTd>
+        <MudTd>
+            <MudButton Href="@($"/subjects/{context.Id}")">Assessments</MudButton>
+            <MudButton OnClick="() => OpenFormAsync(context.Id)">Edit</MudButton>
+            <MudButton Color="Color.Error" OnClick="() => DeleteAsync(context)">Delete</MudButton>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>No subjects found.</NoRecordsContent>
+    <PagerContent>
+        <MudTablePager />
+    </PagerContent>
+</MudTable>
